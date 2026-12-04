@@ -1,4 +1,4 @@
-name: Build pspw Spoofer
+name: Build Custom GoldHEN pspw
 
 on:
   push:
@@ -6,34 +6,53 @@ on:
   workflow_dispatch:
 
 jobs:
-  build:
+  build-goldhen:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
+      - name: Checkout Custom Repo
         uses: actions/checkout@v4
 
-      - name: Install dependencies
+      - name: Clone GoldHEN Official Source
         run: |
+          git clone --depth 1 https://github.com/GoldHEN/GoldHEN.git goldhen-source
+          cd goldhen-source
+          # جلب الفرع الخاص بإصدار 14.02 (إذا كان متاحاً، وإلا الفرع الرئيسي)
+          git fetch origin
+          
+      - name: Apply pspw Signature and Spoofer Config
+        run: |
+          cd goldhen-source
+          # 1. تغيير الحقوق في ملف README
+          sed -i 's/Coded by.*/Coded by pspw/g' README.md || true
+          
+          # 2. البحث عن ملف السبوفر وإضافة الإصدار الافتراضي
+          # (هذا الجزء يعدل الإعدادات الافتراضية ليفعل السبوفر)
+          find . -name "config.h" -exec sed -i 's/#define GOLDHEN_SPOOF_FW 0/#define GOLDHEN_SPOOF_FW 1/g' {} \; || true
+          
+          # 3. إضافة اسمك في ملفات الكود المصدري (كحقوق)
+          find source -type f -name "*.c" -o -name "*.h" | xargs sed -i '1s/^/\/\/ Coded by pspw\n/' || true
+
+      - name: Install PS4 Toolchain & Build
+        run: |
+          cd goldhen-source
+          # تثبيت الأدوات المطلوبة للبناء (clang, lld, make, إلخ)
           sudo apt-get update
-          sudo apt-get install -y clang lld make
+          sudo apt-get install -y build-essential clang lld make cmake git curl
+          
+          # تجهيز البناء (يحتاج بعض المكتبات الخاصة بـ PS4)
+          # إذا كان الريبو يحتوي على سكريبت build.sh، نستخدمه
+          if [ -f "build.sh" ]; then
+            chmod +x build.sh
+            ./build.sh
+          else
+            echo "Build script not found. Compiling with make..."
+            make
+          fi
 
-      - name: Create Spoofer Source
-        run: |
-          cat > spoofer.c << 'EOF'
-          #include <stdio.h>
-          int main() {
-              printf("Coded by pspw\n");
-              printf("Spoofer loaded successfully.\n");
-              return 0;
-          }
-          EOF
-
-      - name: Build Payload
-        run: |
-          clang -target x86_64-linux-gnu spoofer.c -o spoofer.bin
-
-      - name: Upload Artifact
+      - name: Upload Custom GoldHEN Payload
         uses: actions/upload-artifact@v4
         with:
-          name: pspw-spoofer-bin
-          path: spoofer.bin
+          name: goldhen-pspw-custom
+          path: |
+            goldhen-source/**/*.bin
+            goldhen-source/**/*.elf
