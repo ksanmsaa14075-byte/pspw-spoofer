@@ -1,0 +1,39 @@
+name: Build pspw Spoofer
+
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v3
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang lld make
+
+      - name: Create Spoofer Source
+        run: |
+          cat > spoofer.c << 'EOF'
+          #include <stdio.h>
+          int main() {
+              printf("Coded by pspw\n");
+              printf("Spoofer loaded successfully.\n");
+              return 0;
+          }
+          EOF
+
+      - name: Build Payload
+        run: |
+          clang -target x86_64-linux-gnu spoofer.c -o spoofer.bin
+
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v3
+        with:
+          name: pspw-spoofer-bin
+          path: spoofer.bin
