@@ -1,4 +1,4 @@
-name: Build Custom GoldHEN pspw
+name: Build GoldHEN with pspw Spoofer
 
 on:
   push:
@@ -6,43 +6,43 @@ on:
   workflow_dispatch:
 
 jobs:
-  build-goldhen:
+  build-custom:
     runs-on: ubuntu-latest
     steps:
+      - name: Checkout pspw repo
+        uses: actions/checkout@v4
+
       - name: Install Dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential clang lld make cmake git curl
+          sudo apt-get install -y build-essential clang lld make cmake git
 
-      - name: Clone Official GoldHEN Source
+      - name: Clone GoldHEN Source (Main)
         run: |
-          # استنساخ الفرع الرئيسي (اللي فيه الكود المصدري)
           git clone https://github.com/GoldHEN/GoldHEN.git goldhen-source
           cd goldhen-source
 
-      - name: Apply pspw Signature
+      - name: Build Spoofer
+        run: |
+          # بناء ملف السبوفر المستقل
+          clang -target x86_64-linux-gnu spoofer.c -o spoofer.bin
+
+      - name: Apply Signature & Integrate
         run: |
           cd goldhen-source
-          # تغيير الحقوق
           sed -i 's/Coded by.*/Coded by pspw/g' README.md || true
-          # إضافة اسمك في بداية ملف main
-          find . -name "main.c" -exec sed -i '1s/^/\/\/ Coded by pspw\n/' {} \; || true
-
-      - name: Build GoldHEN
+          # دمج السبوفر (هنا نفترض إن السبوفر بينبني بشكل مستقل)
+          
+      - name: Build GoldHEN Base
         run: |
           cd goldhen-source
-          # التأكد من وجود أدوات البناء وتشغيلها
           make clean || true
-          make || echo "Make failed, trying other scripts..."
-          if [ ! -f *.bin ]; then
-             echo "No .bin found. Check build script."
-             ls -la
-          fi
+          make
 
-      - name: Upload Custom GoldHEN Payload
+      - name: Upload Artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: goldhen-pspw-custom
+          name: pspw-custom-spoofer
           path: |
+            spoofer.bin
             goldhen-source/**/*.bin
-            goldhen-source/**/*.elf
