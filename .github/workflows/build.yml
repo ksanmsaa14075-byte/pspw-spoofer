@@ -1,4 +1,4 @@
-name: Build GoldHEN with pspw Spoofer
+name: Build pspw Spoofer
 
 on:
   push:
@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 jobs:
-  build-custom:
+  build-spoofer:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout pspw repo
@@ -15,34 +15,15 @@ jobs:
       - name: Install Dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential clang lld make cmake git
+          sudo apt-get install -y clang lld make
 
-      - name: Clone GoldHEN Source (Main)
+      - name: Build Custom Spoofer
         run: |
-          git clone https://github.com/GoldHEN/GoldHEN.git goldhen-source
-          cd goldhen-source
-
-      - name: Build Spoofer
-        run: |
-          # بناء ملف السبوفر المستقل
+          # بناء السبوفر فقط (بدون GoldHEN الأساسي)
           clang -target x86_64-linux-gnu spoofer.c -o spoofer.bin
-
-      - name: Apply Signature & Integrate
-        run: |
-          cd goldhen-source
-          sed -i 's/Coded by.*/Coded by pspw/g' README.md || true
-          # دمج السبوفر (هنا نفترض إن السبوفر بينبني بشكل مستقل)
-          
-      - name: Build GoldHEN Base
-        run: |
-          cd goldhen-source
-          make clean || true
-          make
 
       - name: Upload Artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: pspw-custom-spoofer
-          path: |
-            spoofer.bin
-            goldhen-source/**/*.bin
+          name: pspw-spoofer-only
+          path: spoofer.bin
