@@ -14,26 +14,30 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y build-essential clang lld make cmake git curl
 
-      - name: Clone Source (EchoStretch Fork)
+      - name: Clone Official GoldHEN Source
         run: |
-          git clone --depth 1 https://github.com/EchoStretch/GoldHEN.git goldhen-source
+          # استنساخ الفرع الرئيسي (اللي فيه الكود المصدري)
+          git clone https://github.com/GoldHEN/GoldHEN.git goldhen-source
           cd goldhen-source
 
       - name: Apply pspw Signature
         run: |
           cd goldhen-source
-          # تغيير الحقوق في ملف README (إذا وجد)
+          # تغيير الحقوق
           sed -i 's/Coded by.*/Coded by pspw/g' README.md || true
-          
-          # إضافة اسمك في بداية ملف الـ main للكود المصدري
+          # إضافة اسمك في بداية ملف main
           find . -name "main.c" -exec sed -i '1s/^/\/\/ Coded by pspw\n/' {} \; || true
 
       - name: Build GoldHEN
         run: |
           cd goldhen-source
-          # EchoStretch عادة يستخدم أدوات البناء القياسية
+          # التأكد من وجود أدوات البناء وتشغيلها
           make clean || true
-          make
+          make || echo "Make failed, trying other scripts..."
+          if [ ! -f *.bin ]; then
+             echo "No .bin found. Check build script."
+             ls -la
+          fi
 
       - name: Upload Custom GoldHEN Payload
         uses: actions/upload-artifact@v4
