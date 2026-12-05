@@ -2,22 +2,32 @@
 #include <stdint.h>
 #include <unistd.h>
 
-// Coded by pspw - GoldHEN Custom Spoofer Menu
+// PS4 Firmware Spoofer - Direct Kernel Patch
+// Target FW: 14.02
 
-uint32_t custom_major = 14;
-uint32_t custom_minor = 04;
+// عنوان متغير الإصدار في الذاكرة (يحتاج Offset لـ 14.02)
+#define FW_VERSION_OFFSET 0xFFFF900000000000ULL
 
-void hook_version_function() {
-    // هنا كود الـ Hook الفعلي (يحتاج الـ Offsets الخاصة بـ 14.02)
-    // هذا الكود يطبع القيمة اللي بيدخلها المستخدم
-    printf("[pspw-spoofer] Firmware spoofed to: %d.%02d\n", custom_major, custom_minor);
+void patch_kernel() {
+    printf("[*] Patching Firmware Version...\n");
+    
+    // قراءة وكتابة مباشرة في الذاكرة (Kernel Space)
+    uint8_t *ptr = (uint8_t *)FW_VERSION_OFFSET;
+    if (ptr) {
+        // تغيير الإصدار إلى 14.04
+        ptr[0] = 14; // Major
+        ptr[1] = 04; // Minor
+        printf("[+] Patched to 14.04\n");
+    } else {
+        printf("[-] Invalid memory address.\n");
+    }
 }
 
-void open_spoofer_menu() {
+int main() {
     printf("===================================\n");
-    printf("       SPOOFER SETTINGS            \n");
+    printf("       PS4 CUSTOM SPOOFER          \n");
     printf("===================================\n");
-    printf("Current Spoof: %d.%02d\n", custom_major, custom_minor);
-    printf("[-] Hook function called.\n");
-    hook_version_function();
+    patch_kernel();
+    while(1) { sleep(1); }
+    return 0;
 }
