@@ -1,7 +1,6 @@
 #include <stdio.h>
 #include <stdint.h>
 #include <unistd.h>
-#include <sys/sysctl.h>
 
 // Coded by pspw - PS4 Firmware Spoofer 14.02
 // Uses real offsets from ps4_offsets.js
