@@ -1,4 +1,4 @@
-name: Build Direct Kernel Spoofer
+name: Build pspw Spoofer
 
 on:
   push:
@@ -24,5 +24,5 @@ jobs:
       - name: Upload Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: kernel-spoofer
+          name: pspw-spoofer
           path: spoofer.bin
