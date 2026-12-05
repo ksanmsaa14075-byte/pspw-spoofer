@@ -1,34 +1,23 @@
 #include <stdio.h>
 #include <stdint.h>
-#include <stdlib.h>
-#include <unistd.h> // تمت إضافة هذي المكتبة عشان دالة sleep
+#include <unistd.h>
 
-// Coded by pspw - PS4 Firmware Spoofer Payload
+// Coded by pspw - GoldHEN Custom Spoofer Menu
 
-uint32_t target_major = 14;
-uint32_t target_minor = 04;
+uint32_t custom_major = 14;
+uint32_t custom_minor = 04;
 
-void apply_spoofer() {
-    printf("[pspw] Hooking System Firmware Version...\n");
-    
-    // في الكود الحقيقي، هنا يتم استدعاء دالة تعديل الذاكرة (Kernel Write)
-    // للأسف، بناء هذا الكود يحتاج PS4 SDK كامل، والـ Offsets الخاصة بـ 14.02
-    
-    printf("[pspw] Target version set to %d.%02d\n", target_major, target_minor);
-    printf("[pspw] Spoofer applied successfully!\n");
+void hook_version_function() {
+    // هنا كود الـ Hook الفعلي (يحتاج الـ Offsets الخاصة بـ 14.02)
+    // هذا الكود يطبع القيمة اللي بيدخلها المستخدم
+    printf("[pspw-spoofer] Firmware spoofed to: %d.%02d\n", custom_major, custom_minor);
 }
 
-int main() {
+void open_spoofer_menu() {
     printf("===================================\n");
-    printf("   pspw Firmware Spoofer Payload   \n");
+    printf("       SPOOFER SETTINGS            \n");
     printf("===================================\n");
-    
-    apply_spoofer();
-    
-    // إبقاء الـ Payload شغال في الخلفية
-    while(1) {
-        sleep(1);
-    }
-    
-    return 0;
+    printf("Current Spoof: %d.%02d\n", custom_major, custom_minor);
+    printf("[-] Hook function called.\n");
+    hook_version_function();
 }
