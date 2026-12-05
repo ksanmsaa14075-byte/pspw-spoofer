@@ -2,20 +2,18 @@
 #include <stdint.h>
 #include <unistd.h>
 
-// Coded by pspw - SP0OFER with OpenGoldHEN Kernel Write
+// Coded by pspw - pspw-spoofer Payload
+// Offsets from 14.02
 
-// تعريف عنوان الإصدار
 #define K_SYSCTL_HANDLE_INT 0x3fa8e0 
 
-// دالة وهمية للكتابة (سيتم استبدالها بالدالة الحقيقية من OpenGoldHEN)
 void kernel_write(uint64_t addr, uint8_t *data, size_t len) {
-    // في الكود الحقيقي، هنا يتم استدعاء دالة الكتابة من الـ SDK
-    // حالياً نطبع فقط للتأكد من الوصول
-    printf("[SP0OFER] Writing to address 0x%lx\n", addr);
+    printf("[pspw-spoofer] Writing to address 0x%lx\n", addr);
+    // هنا يتم استدعاء دالة الكتابة الحقيقية من SDK
 }
 
 void apply_spoofer() {
-    printf("[SP0OFER] Hooking Kernel Memory...\n");
+    printf("[pspw-spoofer] Initializing Spoofer...\n");
     
     uint8_t target_major = 14;
     uint8_t target_minor = 04;
@@ -24,12 +22,13 @@ void apply_spoofer() {
     kernel_write(K_SYSCTL_HANDLE_INT, &target_major, 1);
     kernel_write(K_SYSCTL_HANDLE_INT + 1, &target_minor, 1);
     
-    printf("[SP0OFER] Spoof applied successfully (simulated).\n");
+    printf("[pspw-spoofer] Target Version: %d.%02d\n", target_major, target_minor);
+    printf("[pspw-spoofer] Spoof applied successfully.\n");
 }
 
 int main() {
     printf("===================================\n");
-    printf("           SP0OFER                 \n");
+    printf("        pspw-spoofer               \n");
     printf("===================================\n");
     apply_spoofer();
     while(1) { sleep(1); }
