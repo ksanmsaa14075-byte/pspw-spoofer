@@ -2,40 +2,36 @@
 #include <stdint.h>
 #include <unistd.h>
 
-// Coded by pspw - PS4 Firmware Spoofer 14.02
-// Using Offsets from ps4_offsets.js
+// Coded by pspw - SP0OFER with OpenGoldHEN Kernel Write
 
-// عنوان دالة التحكم بالإصدار (من خريطة 13.52/14.00)
+// تعريف عنوان الإصدار
 #define K_SYSCTL_HANDLE_INT 0x3fa8e0 
 
-// القيمة المستهدفة
-uint8_t spoof_major = 14;
-uint8_t spoof_minor = 04;
+// دالة وهمية للكتابة (سيتم استبدالها بالدالة الحقيقية من OpenGoldHEN)
+void kernel_write(uint64_t addr, uint8_t *data, size_t len) {
+    // في الكود الحقيقي، هنا يتم استدعاء دالة الكتابة من الـ SDK
+    // حالياً نطبع فقط للتأكد من الوصول
+    printf("[SP0OFER] Writing to address 0x%lx\n", addr);
+}
 
 void apply_spoofer() {
-    printf("[pspw] Initializing Spoofer...\n");
+    printf("[SP0OFER] Hooking Kernel Memory...\n");
     
-    // هنا يتم تطبيق الكتابة في الذاكرة (Kernel Write)
-    // ملاحظة: الكود الحالي يطبع القيمة، ويحتاج بيئة PS4 SDK لتنفيذ الكتابة الفعلية
-    // volatile uint8_t *ptr = (volatile uint8_t *)K_SYSCTL_HANDLE_INT;
-    // ptr[0] = spoof_major;
-    // ptr[1] = spoof_minor;
+    uint8_t target_major = 14;
+    uint8_t target_minor = 04;
     
-    printf("[pspw] Offset Address: 0x%x\n", K_SYSCTL_HANDLE_INT);
-    printf("[pspw] Target Version: %d.%02d\n", spoof_major, spoof_minor);
-    printf("[pspw] Spoof applied successfully.\n");
+    // محاولة الكتابة في العنوان
+    kernel_write(K_SYSCTL_HANDLE_INT, &target_major, 1);
+    kernel_write(K_SYSCTL_HANDLE_INT + 1, &target_minor, 1);
+    
+    printf("[SP0OFER] Spoof applied successfully (simulated).\n");
 }
 
 int main() {
     printf("===================================\n");
-    printf("       pspw Firmware Spoofer       \n");
+    printf("           SP0OFER                 \n");
     printf("===================================\n");
-    
     apply_spoofer();
-    
-    while(1) {
-        sleep(1);
-    }
-    
+    while(1) { sleep(1); }
     return 0;
 }
