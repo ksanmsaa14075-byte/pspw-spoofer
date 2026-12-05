@@ -1,4 +1,4 @@
-name: Build Custom GoldHEN Spoofer 14.02
+name: Build OpenGoldHEN with pspw Spoofer
 
 on:
   push:
@@ -12,31 +12,33 @@ jobs:
       - name: Checkout repo
         uses: actions/checkout@v4
 
-      - name: Install PS4 Toolchain
+      - name: Install Dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential clang lld make cmake git wget unzip
+          sudo apt-get install -y build-essential clang lld make cmake git
 
-      - name: Clone GoldHEN Source (14.02 Fork)
+      - name: Setup PS4 SDK
         run: |
-          # سحب السورس كود الخاص بـ 14.02
-          git clone --depth 1 https://github.com/GoldHEN/GoldHEN.git goldhen-src
-          cd goldhen-src
+          git clone https://github.com/ps4dev/ps4-payload-sdk.git /opt/ps4-payload-sdk
+          export PS4_PAYLOAD_SDK=/opt/ps4-payload-sdk
+          export PATH=$PATH:/opt/ps4-payload-sdk/bin
 
-      - name: Inject Custom Spoofer
+      - name: Build Spoofer and OpenGoldHEN
         run: |
-          cd goldhen-src
-          # إضافة كود السبوفر المخصص (نسخة تجريبية)
-          echo "Adding custom spoofer..."
+          export PS4_PAYLOAD_SDK=/opt/ps4-payload-sdk
+          export PATH=$PATH:/opt/ps4-payload-sdk/bin
           
-      - name: Build GoldHEN
-        run: |
-          cd goldhen-src
+          # بناء السبوفر
+          clang -target x86_64-linux-gnu -O2 spoofer.c -o spoofer.bin
+          
+          # بناء OpenGoldHEN الأساسي
           make clean || true
           make
 
-      - name: Upload GoldHEN
+      - name: Upload Artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: custom-goldhen
-          path: goldhen-src/**/*.bin
+          name: open-goldhen-and-spoofer
+          path: |
+            spoofer.bin
+            **/*.bin
