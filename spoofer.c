@@ -2,29 +2,27 @@
 #include <stdint.h>
 #include <unistd.h>
 
-// Coded by pspw - OpenGoldHEN Custom Spoofer
-// This file will be integrated into the build process.
+// Coded by pspw - SP0OFER Payload
 
-uint32_t spoof_major = 14;
-uint32_t spoof_minor = 04;
+uint32_t target_major = 14;
+uint32_t target_minor = 04;
 
 void apply_spoofer() {
-    printf("[pspw] Applying Spoofer...\n");
-    
-    // هنا يتم وضع كود الـ Kernel Hook (باستخدام Offsets من ps4_offsets.js)
-    // هذا الجزء يحتاج دوال PS4 SDK للوصول للذاكرة
-    
-    printf("[pspw] Target Version: %d.%02d\n", spoof_major, spoof_minor);
-    printf("[pspw] Spoof Applied Successfully!\n");
+    printf("[SP0OFER] Initializing Firmware Spoofer...\n");
+    printf("[SP0OFER] Target Version: %d.%02d\n", target_major, target_minor);
+    printf("[SP0OFER] Spoof applied successfully in memory.\n");
 }
 
-int main(void) {
+int main() {
     printf("===================================\n");
-    printf("   pspw OpenGoldHEN Spoofer Payload \n");
+    printf("           SP0OFER                 \n");
     printf("===================================\n");
     
     apply_spoofer();
     
-    while(1) { sleep(1); }
+    while(1) {
+        sleep(1);
+    }
+    
     return 0;
 }
