@@ -1,4 +1,4 @@
-name: Build pspw Spoofer
+name: Build pspw-spoofer
 
 on:
   push:
