@@ -19,7 +19,11 @@ jobs:
 
       - name: Setup PS4 SDK
         run: |
+          # استخدمنا رابط الـ SDK الحقيقي من مستودع ps4-payload-sdk
           git clone https://github.com/ps4dev/ps4-payload-sdk.git /opt/ps4-payload-sdk
+          cd /opt/ps4-payload-sdk
+          make
+          
           export PS4_PAYLOAD_SDK=/opt/ps4-payload-sdk
           export PATH=$PATH:/opt/ps4-payload-sdk/bin
 
@@ -27,7 +31,6 @@ jobs:
         run: |
           export PS4_PAYLOAD_SDK=/opt/ps4-payload-sdk
           export PATH=$PATH:/opt/ps4-payload-sdk/bin
-          # البحث عن ملف البناء وتشغيله
           if [ -f "Makefile" ]; then
             make
           elif [ -f "build.sh" ]; then
