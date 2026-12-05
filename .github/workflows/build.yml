@@ -1,4 +1,4 @@
-name: Build OpenGoldHEN with pspw Spoofer
+name: Build OpenGoldHEN
 
 on:
   push:
@@ -23,22 +23,25 @@ jobs:
           export PS4_PAYLOAD_SDK=/opt/ps4-payload-sdk
           export PATH=$PATH:/opt/ps4-payload-sdk/bin
 
-      - name: Build Spoofer and OpenGoldHEN
+      - name: Build OpenGoldHEN
         run: |
           export PS4_PAYLOAD_SDK=/opt/ps4-payload-sdk
           export PATH=$PATH:/opt/ps4-payload-sdk/bin
-          
-          # بناء السبوفر
-          clang -target x86_64-linux-gnu -O2 spoofer.c -o spoofer.bin
-          
-          # بناء OpenGoldHEN الأساسي
-          make clean || true
-          make
+          # البحث عن ملف البناء وتشغيله
+          if [ -f "Makefile" ]; then
+            make
+          elif [ -f "build.sh" ]; then
+            chmod +x build.sh
+            ./build.sh
+          else
+            echo "No build script found, trying cmake..."
+            cmake . && make
+          fi
 
-      - name: Upload Artifacts
+      - name: Upload Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: open-goldhen-and-spoofer
+          name: open-goldhen-bin
           path: |
-            spoofer.bin
             **/*.bin
+            **/*.elf
