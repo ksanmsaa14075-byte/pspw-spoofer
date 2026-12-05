@@ -1,4 +1,4 @@
-name: Build Custom Spoofer
+name: Build Direct Kernel Spoofer
 
 on:
   push:
@@ -9,33 +9,20 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
       - name: Install Dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential clang lld make cmake git
+          sudo apt-get install -y build-essential clang lld make
 
-      - name: Clone GoldHEN Source
+      - name: Build Payload
         run: |
-          git clone https://github.com/GoldHEN/GoldHEN.git goldhen-source
-          cd goldhen-source
-
-      - name: Apply Custom Spoofer Code
-        run: |
-          cd goldhen-source
-          # هنا نضيف كود السبوفر (هذا الجزء يحتاج ملفات السورس كود الأصلية)
-          # للأسف، إضافة واجهة كاملة تحتاج تعديل ملفات محددة في السورس
-          echo "Adding custom spoofer..."
-          
-      - name: Build GoldHEN
-        run: |
-          cd goldhen-source
-          make clean || true
-          make
+          clang -target x86_64-linux-gnu -O2 -fPIC -shared spoofer.c -o spoofer.bin
 
       - name: Upload Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: custom-goldhen-spoofer
-          path: |
-            goldhen-source/**/*.bin
-            goldhen-source/**/*.elf
+          name: kernel-spoofer
+          path: spoofer.bin
