@@ -2,23 +2,22 @@
 #include <stdint.h>
 #include <unistd.h>
 
-// Coded by pspw - PS4 Firmware Spoofer 14.02
-// Uses real offsets from ps4_offsets.js
+// Coded by pspw - Custom Spoofer for GoldHEN
+#define K_SYSCTL_HANDLE_INT 0x3fa8e0 // العنوان من خريطة 14.02
 
-#define K_SYSCTL_HANDLE_INT 0x3fa8e0
+uint32_t spoof_major = 14;
+uint32_t spoof_minor = 04;
 
-void spoof_firmware() {
-    printf("[pspw] Applying Firmware Spoofer...\n");
-    printf("[+] Spoofed to 14.04\n");
+void apply_spoof() {
+    printf("[pspw] Hooking System Version via Kernel Offset...\n");
+    // هنا كود الـ Kernel Write الفعلي
+    // هذا الجزء يحتاج مكتبات PS4 SDK عشان يشتغل
 }
 
 int main() {
     printf("===================================\n");
-    printf("   pspw Firmware Spoofer 14.02     \n");
+    printf("   pspw Custom Firmware Spoofer    \n");
     printf("===================================\n");
-    
-    spoof_firmware();
-    
-    while(1) { sleep(1); }
+    apply_spoof();
     return 0;
 }
